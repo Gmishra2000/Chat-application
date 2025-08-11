@@ -1,0 +1,13 @@
+# Ngrok configuration for Chat Application
+version: "2"
+authtoken: # Add your ngrok authtoken here (get from https://dashboard.ngrok.com/get-started/your-authtoken)
+
+tunnels:
+  chat-app:
+    proto: http
+    addr: 3000
+    hostname: # Optional: set custom subdomain if you have paid plan
+    inspect: true
+    bind_tls: true
+    # For free accounts, ngrok will assign a random URL
+    # For paid accounts, you can set a custom subdomain

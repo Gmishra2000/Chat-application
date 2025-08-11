@@ -38,6 +38,8 @@ export async function GET(request: NextRequest) {
       username: message.user.username,
       timestamp: message.timestamp,
       userId: message.user.id,
+      deliveryStatus: message.deliveryStatus || 'sent',
+      messageType: message.messageType || 'text',
       conversationId: message.conversationId,
     }))
 
@@ -57,7 +59,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { content, username, conversationId } = body
+    const { content, username, conversationId, messageType = 'text', deliveryStatus = 'sent' } = body
 
     if (!content || !username || !conversationId) {
       return NextResponse.json(
@@ -101,6 +103,8 @@ export async function POST(request: NextRequest) {
         content: content.trim(),
         userId: user.id,
         conversationId: conversationId,
+        messageType: messageType,
+        deliveryStatus: deliveryStatus,
       },
       include: {
         user: {

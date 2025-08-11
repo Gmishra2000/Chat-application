@@ -1,19 +1,66 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 
 interface MessageInputProps {
   onSendMessage: (content: string) => void
+  onTyping?: (isTyping: boolean) => void
 }
 
-export default function MessageInput({ onSendMessage }: MessageInputProps) {
+export default function MessageInput({ onSendMessage, onTyping }: MessageInputProps) {
   const [message, setMessage] = useState('')
+  const [isTyping, setIsTyping] = useState(false)
+  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+
+  const handleTyping = (value: string) => {
+    setMessage(value)
+
+    if (onTyping) {
+      // Start typing
+      if (!isTyping && value.trim()) {
+        setIsTyping(true)
+        onTyping(true)
+      }
+
+      // Clear previous timeout
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current)
+      }
+
+      // Stop typing after 2 seconds of inactivity
+      typingTimeoutRef.current = setTimeout(() => {
+        if (isTyping) {
+          setIsTyping(false)
+          onTyping(false)
+        }
+      }, 2000)
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current)
+      }
+    }
+  }, [])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (message.trim()) {
+      // Stop typing when sending message
+      if (isTyping && onTyping) {
+        setIsTyping(false)
+        onTyping(false)
+      }
+
       onSendMessage(message.trim())
       setMessage('')
+
+      // Clear typing timeout
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current)
+      }
     }
   }
 
@@ -27,7 +74,7 @@ export default function MessageInput({ onSendMessage }: MessageInputProps) {
           <input
             type="text"
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            onChange={(e) => handleTyping(e.target.value)}
             placeholder="Type your message"
             className="w-full bg-gray-100 border-0 rounded-full px-6 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
             maxLength={500}

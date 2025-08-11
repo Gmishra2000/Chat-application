@@ -15,13 +15,15 @@ model User {
   username  String   @unique
   email     String?  @unique
   avatar    String?
-  isOnline  Boolean  @default(true)
+  isOnline  Boolean  @default(false)
   lastSeen  DateTime @default(now())
+  socketId  String?  // Track user's socket connection
+  status    String   @default("available") // available, busy, away
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   // Relations
-  messages Message[]
+  messages            Message[]
   conversationMembers ConversationMember[]
 
   @@map("users")
@@ -59,12 +61,18 @@ model Message {
   id             String   @id @default(cuid())
   content        String
   timestamp      DateTime @default(now())
-  conversationId String
+  messageType    String   @default("text") // text, image, file, system
+  deliveryStatus String   @default("sent") // sent, delivered, read
+  isEdited       Boolean  @default(false)
+  editedAt       DateTime?
+  isDeleted      Boolean  @default(false)
+  deletedAt      DateTime?
 
   // Relations
-  userId       String
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   @@map("messages")
 }
